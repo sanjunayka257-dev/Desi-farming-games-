@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Desi Gaam Farming</title>
+<style>
+*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#87ceeb;font-family:system-ui,sans-serif;touch-action:none}
+#game{width:100vw;height:100vh;display:block}
+#hud{position:fixed;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;pointer-events:none}
+.badge{background:#ffffffdd;padding:8px 12px;border-radius:14px;font-weight:700}
+#controls{position:fixed;bottom:18px;left:0;right:0;display:flex;justify-content:center;gap:10px}
+button{border:0;border-radius:16px;padding:14px 16px;font-size:16px;font-weight:800;background:#fff;box-shadow:0 4px 12px #0003}
+button:active{transform:scale(.95)}
+#msg{position:fixed;top:58px;left:50%;transform:translateX(-50%);background:#fff;padding:8px 14px;border-radius:14px;font-weight:700;opacity:0;transition:.2s}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="hud"><div class="badge">🌾 Desi Gaam Farming</div><div class="badge">🪙 <span id="coins">0</span></div></div>
+<div id="msg"></div>
+<div id="controls">
+<button data-action="plough">🐂 Jotai</button>
+<button data-action="seed">🌱 Beej</button>
+<button data-action="water">💧 Paani</button>
+<button data-action="harvest">🌾 Katai</button>
+</div>
+<script>
+const c=document.getElementById('game'),x=c.getContext('2d'), coinsEl=document.getElementById('coins'), msg=document.getElementById('msg');
+let W,H,dpr,coins=0, stage=0, ox=0, oy=0;
+const farm={x:.16,y:.25,w:.68,h:.48};
+function resize(){dpr=devicePixelRatio||1;W=innerWidth;H=innerHeight;c.width=W*dpr;c.height=H*dpr;c.style.width=W+'px';c.style.height=H+'px';x.setTransform(dpr,0,0,dpr,0,0);draw()}
+addEventListener('resize',resize);
+function toast(t){msg.textContent=t;msg.style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>msg.style.opacity=0,1000)}
+function rr(px,py,w,h,r){x.beginPath();x.roundRect(px,py,w,h,r);x.fill()}
+function draw(){
+ x.clearRect(0,0,W,H);
+ // sky
+ x.fillStyle='#8fd8ff';x.fillRect(0,0,W,H);
+ // sun
+ x.fillStyle='#ffd84d';x.beginPath();x.arc(W*.86,H*.13,35,0,7);x.fill();
+ // village ground
+ x.fillStyle='#c9ad73';x.fillRect(0,H*.55,W,H*.45);
+ // fields
+ const fx=W*farm.x, fy=H*farm.y, fw=W*farm.w, fh=H*farm.h;
+ x.fillStyle='#9a6a35';rr(fx,fy,fw,fh,20);
+ // crop rows
+ for(let r=0;r<7;r++){
+   for(let q=0;q<10;q++){
+     const px=fx+35+q*(fw-70)/9, py=fy+35+r*(fh-70)/6;
+     x.strokeStyle='#6f4b25';x.lineWidth=2;x.beginPath();x.moveTo(px-8,py+10);x.lineTo(px,py);x.lineTo(px+8,py+10);x.stroke();
+     if(stage>=2){x.fillStyle='#4f9b45';x.beginPath();x.arc(px-5,py,5,0,7);x.arc(px+5,py+1,5,0,7);x.fill()}
+     if(stage>=3){x.fillStyle='#e7c84b';x.fillRect(px-3,py-12,6,18)}
+   }
+ }
+ // hut
+ x.fillStyle='#a65d35';x.fillRect(W*.03,H*.31,W*.13,H*.17);
+ x.fillStyle='#70452d';x.beginPath();x.moveTo(W*.01,H*.31);x.lineTo(W*.095,H*.21);x.lineTo(W*.18,H*.31);x.fill();
+ x.fillStyle='#4d3022';x.fillRect(W*.085,H*.39,W*.035,H*.09);
+ // well
+ x.fillStyle='#777';x.beginPath();x.arc(W*.86,H*.48,30,0,7);x.fill();
+ x.fillStyle='#b9b9b9';x.beginPath();x.arc(W*.86,H*.48,20,0,7);x.fill();
+ // bullocks + plough
+ const bx= W*(.24 + stage*.035), by=H*.79;
+ x.font=Math.max(34,Math.min(60,W*.09))+'px serif';x.fillText('🐂🐂',bx,by);
+ x.strokeStyle='#5a3822';x.lineWidth=5;x.beginPath();x.moveTo(bx+45,by-8);x.lineTo(bx+115,by-8);x.stroke();
+ x.fillStyle='#4c8a3d';rr(W*.45,H*.72,W*.23,H*.14,12);
+ x.fillStyle='#2d6d2c';x.font='bold 16px system-ui';x.fillText('Traditional Farm',W*.47,H*.80);
+}
+function action(a){
+ if(a==='plough' && stage===0){stage=1;toast('🐂 Khet jot diya!');}
+ else if(a==='seed' && stage===1){stage=2;toast('🌱 Beej bo diye!');}
+ else if(a==='water' && stage===2){stage=3;toast('💧 Fasal ko paani mil gaya!');}
+ else if(a==='harvest' && stage===3){stage=4;coins+=100;coinsEl.textContent=coins;toast('🌾 Katai complete! +100 coins');}
+ else if(stage===4){toast('🪙 Fasal mandi mein becho — next update!')}
+ else toast('Pehle pichla farming step complete karo.');
+ draw();
+}
+document.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>action(b.dataset.action)));
+resize();
+</script>
+</body>
+</html>
